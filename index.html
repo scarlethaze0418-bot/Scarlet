@@ -73,6 +73,17 @@
   .today .card h3{margin-bottom:.4rem}
   .tbl input,.tbl select{margin:0;padding:.35em .6em;border-radius:8px}
   .tbl input[type=number]{width:90px}
+  #bot-btn{position:fixed;right:1rem;bottom:1rem;width:56px;height:56px;border-radius:50%;border:0;background:var(--g);color:#fff;font-size:1.5rem;cursor:pointer;box-shadow:0 6px 18px rgba(106,61,232,.45);z-index:30}
+  #bot{position:fixed;right:1rem;bottom:5rem;width:min(380px,calc(100vw - 2rem));height:min(540px,calc(100vh - 7rem));background:#fff;border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;z-index:30}
+  .bot-h{background:var(--g);color:#fff;padding:.7rem 1rem;font-size:.85rem;font-weight:600}
+  #bot-msgs{flex:1;overflow-y:auto;padding:.8rem;display:flex;flex-direction:column;gap:.5rem;background:#fafafa}
+  .msg{max-width:88%;padding:.5em .8em;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}
+  .msg.bot{background:#fff;border:1px solid var(--line);align-self:flex-start}
+  .msg.me{background:var(--g);color:#fff;align-self:flex-end}
+  .bot-chips{display:flex;gap:.4rem;flex-wrap:wrap;padding:.4rem .8rem;background:#fafafa}
+  .bot-chips button{border:1px solid var(--p);background:#fff;color:var(--p);border-radius:999px;padding:.25em .7em;cursor:pointer;font-size:.8rem}
+  .bot-row{display:flex;gap:.4rem;padding:.6rem;border-top:1px solid var(--line)}
+  .bot-row input{margin:0}
 </style>
 </head>
 <body>
@@ -113,6 +124,7 @@
         <button data-page="schedule">Хуваарь</button>
         <button data-page="students" data-only="teacher">Бүртгэл</button>
         <button data-page="classes" data-only="teacher">Анги, ирц</button>
+        <button data-page="notes" data-only="teacher">Туслахын тэмдэглэл</button>
         <button data-page="grades" data-only="student parent">Дүн</button>
         <button data-page="faq">Асуулт хариулт</button>
         <button data-page="feedback">Санал хүсэлт</button>
@@ -199,6 +211,18 @@
       </div>
     </section>
 
+    <section id="notes">
+      <h2>Туслахын тэмдэглэл</h2>
+      <p class="meta">Энд нэмсэн тэмдэглэлээс "Ангийн туслах" сурагчдын асуултад хариулна.</p>
+      <div class="panel">
+        <label for="nt">Сэдэв</label><input id="nt">
+        <label for="nk">Түлхүүр үгс (заавал биш, зайгаар тусгаарла)</label><input id="nk">
+        <label for="nx">Тайлбар</label><textarea id="nx" rows="4"></textarea>
+        <button class="btn" id="addNote">Тэмдэглэл нэмэх</button>
+      </div>
+      <div id="noteList"></div>
+    </section>
+
     <section id="classes">
       <h2>Анги, ирц, дүн</h2>
       <div class="chips" id="clsTabs"></div>
@@ -261,6 +285,17 @@
       </div>
     </section>
   </main>
+</div>
+
+<!-- ============ АНГИЙН ТУСЛАХ (чат) ============ -->
+<button id="bot-btn" aria-label="Ангийн туслах нээх">✦</button>
+<div id="bot" hidden role="dialog" aria-label="Ангийн туслах">
+  <div class="bot-h">Ангийн туслах: AI демо, зөвхөн энэ сайтын мэдээллээс хариулна</div>
+  <div id="bot-msgs" aria-live="polite"></div>
+  <div class="bot-chips" id="bot-chips">
+    <button>Хүний эрх гэж юу вэ?</button><button>Эрэлт ба нийлүүлэлт</button><button>Өнөөдрийн хичээл</button><button>Даалгавар</button><button>Тусламж</button>
+  </div>
+  <div class="bot-row"><input id="bot-in" placeholder="Асуултаа бичнэ үү" aria-label="Асуулт"><button class="btn" id="bot-send">Илгээх</button></div>
 </div>
 
 <script>
@@ -399,7 +434,7 @@ function start() {
 
 function render() {
   renderHome(); renderAnn(); renderLessons(); renderTasks();
-  renderStudents(); renderGrades(); renderProfile(); renderSched(); renderFb(); renderToday(); renderClasses(); renderExams();
+  renderStudents(); renderGrades(); renderProfile(); renderSched(); renderFb(); renderToday(); renderClasses(); renderExams(); renderNotes();
 }
 
 /* ============ Мэдэгдэл ============ */
@@ -779,6 +814,127 @@ $('#examList').addEventListener('click', e => {
   exams = exams.filter(x => x.id != id); save('exams', exams); render();
 });
 $('#ss').addEventListener('change', e => { if (e.target.value) { semStart = e.target.value; save('semStart', semStart); render(); } });
+
+/* ============ Ангийн туслах: дүрэмд суурилсан, AI биш ============ */
+// Жишиг тэмдэглэлүүд. Багш "Туслахын тэмдэглэл" хуудаснаас нэмж, устгана.
+const SEED_NOTES = [
+  { id:1, topic:'Хүний эрх', keys:'хүний эрх тунхаглал 1948 нүн эрх чөлөө', text:'Хүний эрх гэдэг нь хүн бүрт төрөлхөөс нь заяасан, хэн ч булааж болохгүй эрх юм. НҮБ 1948 онд "Хүний эрхийн түгээмэл тунхаглал"-ыг баталсан. Монгол Улсын Үндсэн хуулийн хоёрдугаар бүлэгт иргэний эрх, эрх чөлөөг тусгасан.' },
+  { id:2, topic:'Үндсэн хууль', keys:'үндсэн хууль 1992 дээд хууль', text:'Монгол Улсын Үндсэн хууль бол улсын хамгийн дээд хүчин чадалтай хууль. 1992 оны 1-р сарын 13-нд батлагдаж, 2-р сарын 12-ноос дагаж мөрдөгдөж эхэлсэн. Бусад хууль үүнтэй зөрчилдөж болохгүй.' },
+  { id:3, topic:'Эрх мэдлийн хуваарилалт', keys:'засаглал хууль тогтоох гүйцэтгэх шүүх улсын их хурал засгийн газар', text:'Төрийн эрх мэдлийг хууль тогтоох (Улсын Их Хурал), гүйцэтгэх (Засгийн газар), шүүх гэсэн гурван салбарт хуваадаг. Ингэснээр нэг этгээд эрх мэдлийг дангаар атгахаас сэргийлж, салбарууд бие биенээ хянадаг.' },
+  { id:4, topic:'Эдийн засгийн үндсэн асуудал', keys:'хомс нөөц хэрэгцээ сонголт боломжийн зардал', text:'Хүний хэрэгцээ хязгааргүй, харин нөөц хязгаарлагдмал (хомс). Тиймээс бид юуг, хэрхэн, хэний төлөө үйлдвэрлэх вэ гэж сонголт хийдэг. Нэгийг сонгоход алдсан хамгийн сайн боломжийг "боломжийн зардал" гэнэ.' },
+  { id:5, topic:'Эрэлт ба нийлүүлэлт', keys:'зах зээл үнэ тэнцвэр', text:'Эрэлт гэдэг нь худалдан авагчийн авахыг хүсэж, чадах хэмжээ. Нийлүүлэлт гэдэг нь худалдагчийн зарахыг хүсэж, чадах хэмжээ. Үнэ өсөхөд эрэлт буурч, нийлүүлэлт нэмэгддэг. Хоёр нь тэнцэх цэг дээрх үнийг тэнцвэрийн үнэ гэнэ.' },
+  { id:6, topic:'Дотоодын нийт бүтээгдэхүүн (ДНБ)', keys:'днб эдийн засгийн өсөлт gdp', text:'ДНБ нь тухайн улсад нэг жилд үйлдвэрлэсэн эцсийн бараа, үйлчилгээний нийт зах зээлийн үнэ юм. Улсын эдийн засгийн хэмжээ, өсөлтийг үнэлэхэд хэрэглэдэг.' },
+  { id:7, topic:'Сонгууль', keys:'сонгох эрх сонгогдох ерөнхийлөгч улсын их хурал санал өгөх', text:'Монгол Улсад 18 нас хүрсэн иргэн сонгох эрхтэй. Улсын Их Хурлын сонгууль 4 жилд, Ерөнхийлөгчийн сонгууль 6 жилд нэг удаа болдог бөгөөд Ерөнхийлөгч зөвхөн нэг удаа сонгогдоно. Сонгууль бол иргэд төрд оролцох гол арга зам.' },
+  { id:8, topic:'Соёл', keys:'уламжлал заншил соёлын өв хэл урлаг', text:'Соёл гэдэг нь хүн төрөлхтний бүтээсэн материаллаг (барилга, хувцас, багаж) болон оюуны (хэл, зан заншил, шашин, урлаг) баялаг. Соёлыг үеэс үед өвлүүлж, цаг үеийн дагуу өөрчилж баяжуулдаг.' },
+  { id:9, topic:'Нэгдсэн Үндэстний Байгууллага', keys:'нүн олон улсын байгууллага аюулгүйн зөвлөл гадаад бодлого', text:'НҮБ 1945 онд энх тайван, аюулгүй байдлыг хамгаалах, орнуудын хамтын ажиллагааг дэмжих зорилгоор байгуулагдсан. Монгол Улс 1961 онд гишүүн болсон. Төв байр нь Нью-Йорк хотод байдаг.' },
+  { id:10, topic:'Нийгмийн статус ба үүрэг', keys:'нийгэм нийгмийн харилцаа үүрэг байр суурь', text:'Статус нь хүний нийгэм дэх байр суурь (жишээ нь сурагч, эцэг эх, багш). Үүрэг нь тухайн статусаас хүлээгдэх зан үйл. Нэг хүн олон статустай байж болно. Үүргээ биелүүлэхгүй бол харилцаанд зөрчил үүснэ.' }
+];
+let notes = load('notes', SEED_NOTES);
+
+// Асуултыг задлах: зогсоох үг хасах, Монгол дагавар хасах, угтвараар тулгах
+const STOP = new Set('юу вэ бэ уу үү байна байдаг гэж гэдэг нь ба болон хэн яаж хэрхэн ямар мөн энэ тэр бол юм би надад тайлбарла хэл'.split(' '));
+const SUF = ['аар','ээр','оор','өөр','ийн','ын','ийг','ыг','тай','тэй','д','т','н','г'].sort((a, b) => b.length - a.length);
+const stem = w => { for (const x of SUF) if (w.length - x.length >= 3 && w.endsWith(x)) return w.slice(0, -x.length); return w; };
+const toks = t => (String(t).toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter(w => !STOP.has(w)).map(stem);
+const hit = (a, bs) => bs.some(b => a.length >= 3 && b.length >= 3 && (a.startsWith(b) || b.startsWith(a)));
+
+// Оноо: сэдэв 3, түлхүүр 2, текст 1. Сэдэв таарвал эсвэл 2+ өөр үг таарвал хариулна.
+function findNote(q) {
+  const qs = [...new Set(toks(q))]; if (!qs.length) return null;
+  const sc = notes.map(n => {
+    const T = toks(n.topic), K = toks(n.keys || ''), X = toks(n.text);
+    let s = 0, tm = false; const m = new Set();
+    qs.forEach(w => {
+      if (hit(w, T)) { s += 3; m.add(w); tm = true; }
+      else if (hit(w, K)) { s += 2; m.add(w); }
+      else if (hit(w, X)) { s += 1; m.add(w); }
+    });
+    return { n, s, ok: tm || m.size >= 2 };
+  }).filter(x => x.ok).sort((a, b) => b.s - a.s);
+  return sc.length ? { best: sc[0].n, rel: sc[1] && sc[1].s >= 0.6 * sc[0].s ? sc[1].n : null } : null;
+}
+/* --- чат UI --- */
+const topicsList = () => 'Миний мэддэг сэдвүүд:\n' + notes.map(n => '• ' + n.topic).join('\n') + '\n\nМөн хуваарь, мэдэгдэл, материал, даалгавар, шалгалт, өөрийн дүнгийн талаар асууж болно (нэвтэрсэн байх шаардлагатай).';
+const NEED = 'Энэ мэдээллийг харахын тулд эхлээд нэвтэрнэ үү.';
+
+function marks(L) {
+  if (!user) return NEED;
+  const r = user.role;
+  if (r !== 'teacher' && /бусад|найз|ангийнх|хамт/.test(L)) return 'Бусдын оноо, ирцийг харуулах боломжгүй. Би зөвхөн таны өөрийн мэдээллийг хэлнэ.';
+  const att = /ирц|тасал/.test(L);
+  if (r === 'teacher') return att ? CLASSES.map(c => c + ': өнөөдрийн ирц ' + clsStats(c).pct + '%').join('\n') : CLASSES.map(c => c + ': дундаж оноо ' + clsStats(c).avg).join('\n');
+  if (att) return 'Ирцийн мэдээлэл таны бүртгэлтэй холбогдоогүй байна. Багшаасаа асууна уу.';
+  const who = r === 'parent' ? user.child : user.u;
+  const rows = tasks.map(t => { const x = subs.find(y => y.taskId === t.id && y.student === who); return t.title + ': ' + (x && x.score != null ? x.score : x ? 'илгээсэн, дүгнэгдээгүй' : 'илгээгээгүй'); });
+  return (r === 'parent' ? 'Хүүхдийн' : 'Таны') + ' даалгаврын дүн:\n' + (rows.join('\n') || '-') + '\nДундаж: ' + avgOf(who);
+}
+
+function answer(q) {
+  const L = q.toLowerCase();
+  if (/^(сайн|hello|hi)/.test(L)) return 'Сайн байна уу! Хичээлийн сэдвээр асуулт асуугаарай. "Тусламж" гэж бичвэл сэдвүүдийг харуулна.';
+  if (/тусламж|юу мэдэх|сэдвүүд|help/.test(L)) return topicsList();
+  if (/утас|имэйл|холбоо барих|хаяг/.test(L)) return 'Холбоо барих мэдээллийг "Холбоо барих" хуудаснаас үзнэ үү. Хувийн мэдээллийг би өгөхгүй.';
+  if (/оноо|дүн|үнэлгээ|дундаж|ирц|тасал/.test(L)) return marks(L);
+  if (/хуваарь|өрөө|цагт|өнөөдөр|өнөөдрийн/.test(L)) {
+    if (!user) return NEED;
+    const dn = DAYS[new Date().getDay()], t = sched.filter(x => x.day === dn).sort((a, b) => a.time.localeCompare(b.time));
+    return 'Багш: ' + DEFAULT_USERS[0].name + '\n' + (t.length ? 'Өнөөдөр (' + dn + '):\n' + t.map(x => x.time + ' ' + x.text).join('\n') : 'Өнөөдөр хичээл алга.') + '\nБүтэн хуваарийг "Хуваарь" хуудаснаас үзнэ үү. Өрөөний мэдээлэл сайтад оруулаагүй байна.';
+  }
+  if (/мэдээ|мэдэгдэл/.test(L)) return !user ? NEED : (anns.slice(-3).reverse().map(a => a.date + ': ' + a.text).join('\n') || 'Одоогоор мэдэгдэл алга.');
+  if (/материал|бүлэг|сурах бичиг|ном/.test(L)) return !user ? NEED : 'Хичээлийн материал (бүлгээр):\n' + CHAPS.map((c, i) => c.n + ': ' + (lessons.filter(l => l.ch === i).map(l => l.title).join(', ') || '-')).join('\n');
+  if (/видео/.test(L)) return 'Энэ сайтад одоогоор видео материал оруулаагүй байна.';
+  if (/даалгавар|хугацаа|дедлайн/.test(L)) return !user ? NEED : (tasks.map(t => t.title + (t.due ? ' (хугацаа: ' + t.due + ')' : ' (хугацаа тогтоогоогүй)')).join('\n') || 'Одоогоор даалгавар алга.');
+  if (/шалгалт/.test(L)) {
+    if (!user) return NEED;
+    const up = exams.filter(x => x.date >= todayISO()).sort((a, b) => a.date.localeCompare(b.date));
+    return up.length ? up.map(x => x.date + ' ' + x.cls + ': ' + x.type + (x.topic ? ' (' + x.topic + ')' : '')).join('\n') : 'Товлосон шалгалт алга.';
+  }
+  const f = findNote(q);
+  if (f) return f.best.topic + '\n' + f.best.text + (f.rel ? '\n\nХолбоотой: ' + f.rel.topic : '');
+  return 'Уучлаарай, би энэ асуултад хариулж чадсангүй. Би зөвхөн багшийн оруулсан тэмдэглэл болон энэ сайтын мэдээллээс хариулдаг.\n\n' + topicsList();
+}
+
+const botKey = () => user ? user.u : '';
+function say(text, who) {
+  const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = text;
+  $('#bot-msgs').appendChild(d); $('#bot-msgs').scrollTop = 1e6; return d;
+}
+function syncBot() {                       // хэрэглэгч солигдвол өмнөх чатыг арилгана (хувийн мэдээлэл үлдэхгүй)
+  if (bot.key === botKey()) return;
+  $('#bot-msgs').textContent = ''; bot.key = botKey();
+  say('Сайн байна уу! Би Ангийн туслах. Нийгэм судлалын сэдвээр асуугаарай. Би AI биш, багшийн тэмдэглэлээс хариулдаг дүрэмт туслах.', 'bot');
+}
+const bot = { key: null };
+function ask(q) {
+  q = q.trim(); if (!q) return;
+  syncBot(); say(q, 'me'); $('#bot-in').value = '';
+  const d = say('...', 'bot');
+  setTimeout(() => { d.textContent = answer(q); $('#bot-msgs').scrollTop = 1e6; }, 500);
+}
+$('#bot-btn').addEventListener('click', () => { const p = $('#bot'); p.hidden = !p.hidden; if (!p.hidden) { syncBot(); $('#bot-in').focus(); } });
+$('#bot-send').addEventListener('click', () => ask($('#bot-in').value));
+$('#bot-in').addEventListener('keydown', e => { if (e.key === 'Enter') ask(e.target.value); });
+$('#bot-chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
+$('#logout').addEventListener('click', () => { $('#bot').hidden = true; $('#bot-msgs').textContent = ''; bot.key = null; });
+
+/* Багшийн тэмдэглэлийн удирдлага */
+function renderNotes() {
+  if (!user || user.role !== 'teacher') return;
+  $('#noteList').innerHTML = notes.map(n => `<div class="card" style="margin-bottom:.7rem">
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><b>${esc(n.topic)}</b>
+    <button class="btn alt" style="padding:.1em .7em" data-del-note="${n.id}" aria-label="Устгах">×</button></div>
+    <p style="margin:.3rem 0 0">${esc(n.text)}</p></div>`).join('') || '<p class="meta">Тэмдэглэл алга.</p>';
+}
+$('#addNote').addEventListener('click', () => {
+  const topic = $('#nt').value.trim(), text = $('#nx').value.trim();
+  if (!topic || !text) { alert('Сэдэв болон тайлбараа бичнэ үү.'); return; }
+  notes.push({ id: Date.now(), topic, keys: $('#nk').value.trim(), text });
+  save('notes', notes); $('#nt').value = $('#nk').value = $('#nx').value = ''; renderNotes();
+});
+$('#noteList').addEventListener('click', e => {
+  const id = e.target.dataset.delNote; if (!id) return;
+  notes = notes.filter(n => n.id != id); save('notes', notes); renderNotes();
+});
 
 /* ============ Хуудас нээгдэхэд ============ */
 if (user) start();
