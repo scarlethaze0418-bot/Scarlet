@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scarlet вэбсайт</title>
+<style>
+  :root{--g:linear-gradient(135deg,#6a3de8,#d6249f);--ring:linear-gradient(45deg,#f9a03f,#d6249f,#6a3de8);
+    --bg:#fafafa;--card:#fff;--ink:#262626;--muted:#737373;--line:#ececec;--p:#6a3de8;--ok:#1f8a4c;--bad:#c62828}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  h1,h2,h3{line-height:1.25;margin:0 0 .5em;letter-spacing:-.01em}
+  [hidden]{display:none!important}
+  :focus-visible{outline:3px solid #f9a03f;outline-offset:2px}
+  button,input,textarea,select{font:inherit}
+  .btn{background:var(--g);color:#fff;border:0;border-radius:999px;padding:.55em 1.2em;cursor:pointer;font-weight:600}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.alt{background:#fff;color:var(--p);border:1px solid var(--p)}
+  input,textarea,select{width:100%;padding:.65em .9em;border:1px solid var(--line);border-radius:12px;background:#fff;margin:.25em 0 .8em}
+  input:focus,textarea:focus,select:focus{border-color:var(--p)}
+  label{font-weight:600;font-size:.92rem}
+  #login{min-height:100vh;display:grid;place-items:center;padding:1rem;background:var(--g)}
+  .login-box{background:var(--card);width:100%;max-width:420px;border-radius:24px;padding:2rem;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .login-box h1{font-size:1.5rem}
+  .roles{display:flex;gap:.4rem;margin:1rem 0;background:#f1f1f4;padding:.3rem;border-radius:999px}
+  .roles button{flex:1;padding:.5em;border:0;background:none;border-radius:999px;cursor:pointer;font-weight:600;color:var(--muted)}
+  .roles button.on{background:#fff;color:var(--p);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+  .err{color:var(--bad);min-height:1.4em;margin:0 0 .6em}
+  header{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .bar{max-width:1040px;margin:auto;padding:.6rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+  .brand{font-size:1.35rem;font-weight:800;margin-right:auto;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+  nav{display:flex;gap:.3rem;overflow-x:auto;width:100%;order:3;padding-bottom:.2rem}
+  nav button{background:none;border:0;color:var(--muted);padding:.4em .9em;cursor:pointer;border-radius:999px;white-space:nowrap;font-weight:600}
+  nav button.on{background:var(--g);color:#fff}
+  .who{font-size:.9rem;color:var(--muted)}
+  .who .btn{margin-left:.5rem;padding:.3em .9em}
+  main{max-width:1040px;margin:auto;padding:1.2rem 1rem 3rem}
+  section{display:none}
+  section.on{display:block}
+  .hero{background:var(--g);color:#fff;border-radius:24px;padding:2rem;margin-bottom:1.2rem}
+  .hero h1{font-size:clamp(1.7rem,5vw,2.6rem);max-width:20ch}
+  .hero p{max-width:60ch;margin:0;opacity:.95}
+  .stories{display:flex;gap:1rem;overflow-x:auto;padding:.2rem 0 1rem}
+  .story{background:none;border:0;cursor:pointer;text-align:center;width:84px;flex:none;font-size:.8rem;color:var(--ink)}
+  .story i{display:grid;place-items:center;width:68px;height:68px;margin:0 auto .3rem;border-radius:50%;background:var(--ring);padding:3px;font-style:normal;font-size:1.6rem}
+  .story i b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;font-weight:400}
+  .grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.1rem 1.3rem;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .card h3{font-size:1.1rem}
+  .meta{color:var(--muted);font-size:.9rem}
+  .badge{display:inline-block;padding:.1em .7em;border-radius:99px;font-size:.85rem;background:#efe9ff;color:var(--p)}
+  .badge.ok{background:#e1f5ea;color:var(--ok)}
+  .sub{border-top:1px solid var(--line);margin-top:.8rem;padding-top:.8rem}
+  .row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+  .row input[type=number]{width:90px;margin:0}
+  .panel{background:#fff;border:2px dashed #cdbdf7;border-radius:18px;padding:1rem 1.2rem;margin-bottom:1.2rem}
+  ul.plain{padding-left:1.2rem}
+  .tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
+  .tbl th,.tbl td{padding:.65em .9em;text-align:left;border-bottom:1px solid var(--line)}
+  .tbl th{background:#f4f0ff;color:var(--p)}
+  .scroll{overflow-x:auto}
+  details.card{margin-bottom:.7rem}
+  summary{cursor:pointer;font-weight:700}
+  @media (prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
+  .chips{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.6rem}
+  .chip{flex:none;border:1px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:.35em .9em;cursor:pointer;font-weight:600}
+  .chip.on{background:var(--c);color:#fff}
+  .chap{margin:1.4rem 0 .7rem;padding:.55em 1em;border-radius:14px;background:var(--c);color:#fff;font-size:1.05rem}
+  #lessonList .card{border-top:5px solid var(--c)}
+  .story i{background:var(--c)}
+  .hero{background:linear-gradient(120deg,#6a3de8,#c2255c 60%,#d9480f)}
+  .today{margin-bottom:1.2rem}
+  .today .card h3{margin-bottom:.4rem}
+  .tbl input,.tbl select{margin:0;padding:.35em .6em;border-radius:8px}
+  .tbl input[type=number]{width:90px}
+</style>
+</head>
+<body>
+
+<!-- ================= НЭВТРЭХ ХЭСЭГ ================= -->
+<div id="login">
+  <form class="login-box" id="loginForm" autocomplete="off">
+    <h1>Scarlet</h1>
+    <p class="meta">Нэвтрэх эрхээ сонгоно уу</p>
+    <div class="roles" id="roles">
+      <button type="button" data-role="teacher" class="on">Багш</button>
+      <button type="button" data-role="student">Сурагч</button>
+      <button type="button" data-role="parent">Эцэг эх</button>
+    </div>
+    <div id="nameBox" hidden><label for="nm">Нэр</label><input id="nm"></div>
+    <div id="childBox" hidden><label for="ch">Хүүхдийн нэвтрэх нэр</label><input id="ch" placeholder="Сурагчийн нэвтрэх нэр"></div>
+    <label for="u">Нэвтрэх нэр</label>
+    <input id="u" required>
+    <label for="p">Нууц үг</label>
+    <input id="p" type="password" required>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" id="submitBtn" style="width:100%">Нэвтрэх</button>
+    <button type="button" class="btn alt" id="toggleReg" style="width:100%;margin-top:.6rem">Сурагчаар бүртгүүлэх</button>
+    
+  </form>
+</div>
+
+<!-- ================= ҮНДСЭН ВЭБСАЙТ ================= -->
+<div id="app" hidden>
+  <header>
+    <div class="bar">
+      <div class="brand">Нийгэм судлал</div>
+      <nav id="nav">
+        <button data-page="home" class="on">Нүүр хуудас</button>
+        <button data-page="about">Миний тухай</button>
+        <button data-page="lessons">Хичээл</button>
+        <button data-page="tasks">Даалгавар, үнэлгээ</button>
+        <button data-page="schedule">Хуваарь</button>
+        <button data-page="students" data-only="teacher">Бүртгэл</button>
+        <button data-page="classes" data-only="teacher">Анги, ирц</button>
+        <button data-page="grades" data-only="student parent">Дүн</button>
+        <button data-page="faq">Асуулт хариулт</button>
+        <button data-page="feedback">Санал хүсэлт</button>
+        <button data-page="contact">Холбоо барих</button>
+        <button data-page="profile">Профайл</button>
+      </nav>
+      <div class="who"><span id="whoText"></span><button class="btn" id="logout">Гарах</button></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="on">
+      <div class="hero">
+        <h1>Нийгмийн онолыг цээжлэхгүй, ойлгож сурцгаая</h1>
+        <p id="welcome"></p>
+      </div>
+      <div class="grid today" id="todayBox"></div>
+      <div class="stories" id="stories"></div>
+      <div class="panel" id="annForm" hidden>
+        <h3>Мэдэгдэл нийтлэх (багш)</h3>
+        <textarea id="at" rows="2" aria-label="Мэдэгдлийн текст"></textarea>
+        <button class="btn" id="addAnn">Мэдэгдэл нийтлэх</button>
+      </div>
+      <div id="annList"></div>
+      <div class="grid" id="homeCards"></div>
+    </section>
+
+    <section id="about">
+      <h2>Миний тухай</h2>
+      <div class="card">
+        <p>Намайг Д.Мөнх-Оргил гэдэг. Монгол Улсын Их Сургуулийн Шинжлэх Ухааны сургууль, Хүмүүнлэгийн ухааны салбарт багш нийгмийн ухааны боловсролын мэргэжлээр суралцдаг.</p>
+        <p>Нийгэм судлалын хичээлээр иргэн, эрх зүй, эдийн засаг, улс төр, соёлын ойлголтыг амьдралтай холбон заахыг зорьдог.</p>
+        <ul class="plain"><li>Сурагчтайгаа хүндэтгэлтэй, нээлттэй харилцдаг</li><li>Яруу найргаар хичээлээ сэтгэлд хүрдэг болгодог</li><li>Эцэг эхтэй хамтран сурагчийн ахицыг дэмждэг</li></ul>
+      </div>
+    </section>
+
+    <section id="lessons">
+      <h2>Хичээл</h2>
+      <div class="panel" id="lessonForm" hidden>
+        <h3>Шинэ хичээл нэмэх (багш)</h3>
+        <label for="lt">Гарчиг</label><input id="lt">
+        <label for="ld">Товч тайлбар</label><textarea id="ld" rows="3"></textarea>
+        <label for="lc">Бүлэг</label><select id="lc"></select>
+        <label for="ll">Холбоос (заавал биш)</label><input id="ll" placeholder="https://...">
+        <button class="btn" id="addLesson">Хичээл нэмэх</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <input id="lq" placeholder="Хичээл хайх" aria-label="Хичээл хайх">
+      <div id="lessonList"></div>
+    </section>
+
+    <section id="tasks">
+      <h2>Даалгавар, үнэлгээ</h2>
+      <div class="panel" id="taskForm" hidden>
+        <h3>Шинэ даалгавар өгөх (багш)</h3>
+        <label for="tt">Гарчиг</label><input id="tt">
+        <label for="td">Даалгаврын текст</label><textarea id="td" rows="3"></textarea>
+        <label for="tdue">Хугацаа</label><input id="tdue" type="date">
+        <button class="btn" id="addTask">Даалгавар өгөх</button>
+      </div>
+      <div class="grid" id="taskList"></div>
+    </section>
+
+    <section id="students">
+      <h2>Сурагчид</h2>
+      <div class="scroll" id="studentList"></div>
+    </section>
+
+    <section id="grades">
+      <h2>Миний дүн</h2>
+      <div class="scroll" id="gradeList"></div>
+    </section>
+
+    <section id="profile">
+      <h2>Профайл</h2>
+      <div class="card">
+        <p>Нэр: <b id="pfName"></b><br>Нэвтрэх нэр: <b id="pfUser"></b><br>Эрх: <b id="pfRole"></b></p>
+      </div>
+      <div class="panel" style="margin-top:1rem;max-width:420px">
+        <h3>Нууц үг солих</h3>
+        <label for="po">Одоогийн нууц үг</label><input id="po" type="password">
+        <label for="pn">Шинэ нууц үг</label><input id="pn" type="password">
+        <button class="btn" id="changePw">Нууц үг солих</button>
+      </div>
+    </section>
+
+    <section id="classes">
+      <h2>Анги, ирц, дүн</h2>
+      <div class="chips" id="clsTabs"></div>
+      <p class="meta" id="clsInfo"></p>
+      <div class="scroll" id="roster"></div>
+    </section>
+
+    <section id="schedule">
+      <h2>Хичээлийн хуваарь</h2>
+      <div class="panel" id="schedForm" hidden>
+        <h3>Хуваарь нэмэх (багш)</h3>
+        <div class="row">
+          <select id="sd" style="width:auto"><option>Даваа</option><option>Мягмар</option><option>Лхагва</option><option>Пүрэв</option><option>Баасан</option></select>
+          <input id="st" type="time" style="width:auto">
+          <input id="sx" placeholder="Анги, хичээлийн сэдэв" style="flex:1">
+          <button class="btn" id="addSched">Нэмэх</button>
+        </div>
+      </div>
+      <div class="scroll" id="schedList"></div>
+      <h2 style="margin-top:1.8rem">Шалгалтын хуваарь</h2>
+      <div class="panel" id="semForm" hidden>
+        <label for="ss">Хичээлийн улирал эхэлсэн өдөр (долоо хоногийг тооцоолоход)</label>
+        <input id="ss" type="date" style="width:auto">
+      </div>
+      <div class="panel" id="examForm" hidden>
+        <div class="row">
+          <select id="ec" style="width:auto"></select>
+          <select id="et" style="width:auto"><option>Явцын шалгалт</option><option>Улирлын шалгалт</option></select>
+          <input id="ed" type="date" style="width:auto">
+          <input id="ex" placeholder="Шалгалтын сэдэв" style="flex:1">
+          <button class="btn" id="addExam">Нэмэх</button>
+        </div>
+      </div>
+      <div class="scroll" id="examList"></div>
+    </section>
+
+    <section id="faq">
+      <h2>Асуулт хариулт</h2>
+      <details class="card"><summary>Даалгавраа хэрхэн илгээх вэ?</summary><p>Сурагчаар нэвтэрч, "Даалгавар, үнэлгээ" хэсэгт хариултаа бичээд илгээнэ. Дүгнэхээс өмнө шинэчилж болно.</p></details>
+      <details class="card"><summary>Эцэг эх хүүхдийнхээ дүнг яаж харах вэ?</summary><p>"Эцэг эх" эрхээр бүртгүүлэхдээ хүүхдийнхээ нэвтрэх нэрийг оруулна. Дараа нь "Дүн" хэсгээс харна.</p></details>
+      <details class="card"><summary>Нууц үгээ мартвал яах вэ?</summary><p>Багшид "Санал хүсэлт" хэсгээр эсвэл имэйлээр хандаж шинэчлүүлнэ.</p></details>
+      <details class="card"><summary>Хичээлийн материалыг хаанаас олох вэ?</summary><p>"Хичээл" хэсгээс хайх эсвэл нүүр хуудасны сэдвийн дугуйг дарна.</p></details>
+    </section>
+
+    <section id="feedback">
+      <h2>Санал хүсэлт</h2>
+      <div class="panel">
+        <label for="fx">Багшид илгээх зурвас</label>
+        <textarea id="fx" rows="3"></textarea>
+        <button class="btn" id="sendFb">Илгээх</button>
+      </div>
+      <div id="fbList"></div>
+    </section>
+
+    <section id="contact">
+      <h2>Холбоо барих</h2>
+      <div class="card">
+        <p>Асуулт, санал байвал доорх хаягаар холбогдоорой.</p>
+        <p>Имэйл: <b>scarlethaze0418@gmail.com</b><br>Сургууль: Монгол Улсын Их Сургууль</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ============ Өгөгдөл ============ */
+// Нэвтрэх эрхүүд. Шинэ хэрэглэгч нэмэх бол энд мөр нэмнэ.
+const DEFAULT_USERS = [
+  { u:'bagsh',   p:'1234', role:'teacher', name:'Д.Мөнх-Оргил' },
+  { u:'suragch', p:'1234', role:'student', name:'Сурагч' }
+];
+
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// localStorage-д хадгална (хөтөч хаагдсан ч өгөгдөл үлдэнэ)
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+let USERS = load('users', DEFAULT_USERS);   // бүртгүүлсэн сурагчид энд хадгалагдана
+let anns = load('anns', []);
+const ROLE_MN = { teacher:'багш', student:'сурагч', parent:'эцэг эх' };                // багшийн мэдэгдлүүд
+const nameOf = u => (USERS.find(x => x.u === u) || {}).name || u;
+const avgOf = u => {
+  const sc = subs.filter(s => s.student === u && s.score != null).map(s => s.score);
+  return sc.length ? (sc.reduce((a, b) => a + b, 0) / sc.length).toFixed(1) : '-';
+};
+
+// Хичээлийн 6 бүлэг (өнгө, дүрс)
+const CHAPS = [
+  { n:'Нийгэм, нийгмийн харилцаа', e:'🤝', c:'#d9480f' },
+  { n:'Соёл', e:'🎭', c:'#c2255c' },
+  { n:'Эрх зүй', e:'⚖️', c:'#6a3de8' },
+  { n:'Эдийн засаг', e:'💰', c:'#0b7a4b' },
+  { n:'Улс төр', e:'🏛️', c:'#1971c2' },
+  { n:'Олон улсын харилцаа', e:'🌍', c:'#b36b00' }
+];
+let lessons = load('lessons3', [
+  { id:1, ch:0, title:'Нийгмийн бүтэц, статус, үүрэг', desc:'Гэр бүл, нийгмийн бүлэг, нийгэмших үйл явц.', link:'' },
+  { id:2, ch:0, title:'Хүмүүс хоорондын харилцаа, зөрчил', desc:'Харилцааны ёс зүй, зөрчлийг шийдэх аргууд.', link:'' },
+  { id:3, ch:1, title:'Соёл гэж юу вэ?', desc:'Соёлын үндсэн ойлголт, материаллаг ба оюуны соёл.', link:'' },
+  { id:4, ch:1, title:'Монгол ёс заншил, уламжлал', desc:'Монгол соёлын онцлог, уламжлал ба шинэчлэл.', link:'' },
+  { id:5, ch:2, title:'Хууль ба хүний эрх', desc:'Үндсэн хууль, хүний эрх, хуулийн өмнө тэгш байх зарчим.', link:'' },
+  { id:6, ch:2, title:'Иргэний эрх, үүрэг', desc:'Иргэн гэж хэн бэ, эрх үүргийн харьцаа.', link:'' },
+  { id:7, ch:3, title:'Хэрэгцээ, нөөц, сонголт', desc:'Хомс нөөц, сонголтын зардал.', link:'' },
+  { id:8, ch:3, title:'Зах зээл, үнэ, гэр бүлийн төсөв', desc:'Эрэлт, нийлүүлэлт, төсөв төлөвлөх.', link:'' },
+  { id:9, ch:4, title:'Төр, засаглал', desc:'Төрийн хэлбэр, эрх мэдлийн хуваарилалт.', link:'' },
+  { id:10, ch:4, title:'Сонгууль ба иргэний оролцоо', desc:'Сонгуулийн систем, иргэний оролцооны хэлбэрүүд.', link:'' },
+  { id:11, ch:5, title:'Олон улсын байгууллагууд', desc:'НҮБ болон бусад байгууллагын үүрэг.', link:'' },
+  { id:12, ch:5, title:'Монгол Улсын гадаад бодлого', desc:'Хөрш орнууд, гуравдагч хөрш бодлого, олон улсын хамтын ажиллагаа.', link:'' }
+]);
+let tasks = load('tasks2', [
+  { id:1, title:'Иргэний эрх ба үүрэг', desc:'Өдөр тутмын амьдралаасаа иргэний нэг эрх, нэг үүргийн жишээ олж, хоорондын уялдааг 5-7 өгүүлбэрээр бич.', due:'' }
+]);
+let subs = load('subs', []);          // {taskId, student, text, score}
+let user = load('session', null);     // нэвтэрсэн хэрэглэгч
+let role = 'teacher';                 // нэвтрэх хуудасны сонголт
+
+/* ============ Нэвтрэх / гарах ============ */
+$('#roles').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  role = b.dataset.role; syncReg();
+  $$('#roles button').forEach(x => x.classList.toggle('on', x === b));
+  $('#err').textContent = '';
+});
+
+function syncReg() { $('#childBox').hidden = !(regMode && role === 'parent'); }
+// Нэвтрэх / бүртгүүлэх горим солих
+let regMode = false;
+$('#toggleReg').addEventListener('click', () => {
+  regMode = !regMode;
+  $('#nameBox').hidden = !regMode;
+  const tb = $('#roles [data-role=teacher]'); tb.hidden = regMode;
+  if (regMode && role === 'teacher') { role = 'student'; $$('#roles button').forEach(x => x.classList.toggle('on', x.dataset.role === 'student')); }
+  syncReg();
+  $('#toggleReg').textContent = regMode ? 'Нэвтрэх рүү буцах' : 'Сурагчаар бүртгүүлэх';
+  $('#submitBtn').textContent = regMode ? 'Бүртгүүлэх' : 'Нэвтрэх';
+  $('#err').textContent = '';
+});
+
+$('#loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const uname = $('#u').value.trim(), pw = $('#p').value;
+  if (regMode) {                                   // шинэ сурагч бүртгэх
+    const nm = $('#nm').value.trim();
+    if (!nm) { $('#err').textContent = 'Нэрээ оруулна уу.'; return; }
+    if (pw.length < 4) { $('#err').textContent = 'Нууц үг дор хаяж 4 тэмдэгттэй байна.'; return; }
+    if (USERS.some(x => x.u === uname)) { $('#err').textContent = 'Энэ нэвтрэх нэр аль хэдийн бүртгэлтэй байна.'; return; }
+    let child = '';
+    if (role === 'parent') {
+      child = $('#ch').value.trim();
+      if (!USERS.some(x => x.u === child && x.role === 'student')) { $('#err').textContent = 'Хүүхдийн нэвтрэх нэр олдсонгүй. Сурагч эхлээд бүртгүүлсэн байх ёстой.'; return; }
+    }
+    user = { u: uname, p: pw, role, name: nm, child };
+    USERS.push(user); save('users', USERS);
+  } else {                                         // нэвтрэх
+    const found = USERS.find(x => x.u === uname && x.p === pw);
+    if (!found) { $('#err').textContent = 'Нэвтрэх нэр эсвэл нууц үг буруу байна.'; return; }
+    if (found.role !== role) { $('#err').textContent = 'Энэ бүртгэл ' + ROLE_MN[found.role] + ' эрхтэй. Дээрээс зөв эрхээ сонгоно уу.'; return; }
+    user = found;
+  }
+  save('session', user);
+  $('#loginForm').reset(); $('#err').textContent = '';
+  if (regMode) $('#toggleReg').click();
+  start();
+});
+
+$('#logout').addEventListener('click', () => {
+  user = null; localStorage.removeItem('session');
+  $('#app').hidden = true; $('#login').hidden = false;
+});
+
+/* ============ Хуудас солих ============ */
+function go(page) {
+  $$('section').forEach(s => s.classList.toggle('on', s.id === page));
+  $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.page === page));
+  window.scrollTo(0, 0);
+}
+$('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.page); });
+
+/* ============ Эхлүүлэх: багш / сурагчид өөр харагдац ============ */
+function start() {
+  const teacher = user.role === 'teacher';
+  $('#login').hidden = true; $('#app').hidden = false;
+  $('#whoText').textContent = user.name + ' (' + ROLE_MN[user.role] + ')';
+  $('#welcome').textContent = teacher
+    ? 'Тавтай морил, ' + user.name + ' багш аа. Хичээл, даалгавраа эндээс удирдаарай.'
+    : 'Тавтай морил, ' + user.name + '. Хичээлээ үзээд, даалгавраа илгээгээрэй.';
+  $$('#nav [data-only]').forEach(b => b.hidden = !b.dataset.only.split(' ').includes(user.role));
+  if (user.role === 'parent') $('#welcome').textContent = 'Тавтай морил, ' + user.name + '. Хүүхдийнхээ даалгавар, дүнг эндээс хараарай.';
+  $('#annForm').hidden = !teacher;
+  $('#lessonForm').hidden = !teacher;
+  $('#schedForm').hidden = !teacher; $('#semForm').hidden = !teacher; $('#examForm').hidden = !teacher;
+  $('#taskForm').hidden = !teacher;
+  render(); go('home');
+}
+
+function render() {
+  renderHome(); renderAnn(); renderLessons(); renderTasks();
+  renderStudents(); renderGrades(); renderProfile(); renderSched(); renderFb(); renderToday(); renderClasses(); renderExams();
+}
+
+/* ============ Мэдэгдэл ============ */
+function renderAnn() {
+  const teacher = user.role === 'teacher';
+  $('#annList').innerHTML = anns.slice().reverse().map(a => `
+    <div class="card" style="margin-bottom:.8rem">
+      <p style="margin:0">${esc(a.text)}</p>
+      <p class="meta" style="margin:.3rem 0 0">${esc(a.date)}
+        ${teacher ? `<button class="btn alt" style="padding:.1em .6em" data-del-ann="${a.id}">Устгах</button>` : ''}</p>
+    </div>`).join('');
+}
+
+$('#addAnn').addEventListener('click', () => {
+  const text = $('#at').value.trim();
+  if (!text) { alert('Мэдэгдлийн текст бичнэ үү.'); return; }
+  anns.push({ id: Date.now(), text, date: new Date().toISOString().slice(0, 10) });
+  save('anns', anns); $('#at').value = ''; render();
+});
+
+$('#annList').addEventListener('click', e => {
+  const id = e.target.dataset.delAnn; if (!id) return;
+  anns = anns.filter(a => a.id != id); save('anns', anns); render();
+});
+
+/* ============ Сурагчдын жагсаалт (багш) ============ */
+function renderStudents() {
+  const studs = USERS.filter(x => x.role === 'student');
+  $('#studentList').innerHTML = studs.length ? `
+    <table class="tbl">
+      <tr><th>Нэр</th><th>Нэвтрэх нэр</th><th>Илгээсэн</th><th>Дундаж оноо</th><th>Эцэг эх</th><th></th></tr>
+      ${studs.map(x => `<tr>
+        <td>${esc(x.name)}</td><td>${esc(x.u)}</td>
+        <td>${subs.filter(s => s.student === x.u).length} / ${tasks.length}</td>
+        <td>${avgOf(x.u)}</td><td>${USERS.filter(p => p.child === x.u).map(p => esc(p.name)).join(', ') || '-'}</td>
+        <td><button class="btn alt" data-del-stu="${esc(x.u)}">Устгах</button></td>
+      </tr>`).join('')}
+    </table>` : '<p class="meta">Бүртгэлтэй сурагч алга.</p>';
+}
+
+$('#studentList').addEventListener('click', e => {
+  const u = e.target.dataset.delStu; if (!u) return;
+  if (!confirm('Сурагч болон түүний ажлуудыг устгах уу?')) return;
+  USERS = USERS.filter(x => x.u !== u);
+  subs = subs.filter(s => s.student !== u);
+  save('users', USERS); save('subs', subs); render();
+});
+
+/* ============ Миний дүн (сурагч) ============ */
+function renderGrades() {
+  if (user.role === 'teacher') { $('#gradeList').innerHTML = ''; return; }
+  const who = user.role === 'parent' ? user.child : user.u;
+  $('#grades h2').textContent = user.role === 'parent' ? 'Хүүхдийн дүн: ' + nameOf(who) : 'Миний дүн';
+  $('#gradeList').innerHTML = `
+    <table class="tbl">
+      <tr><th>Даалгавар</th><th>Төлөв</th><th>Оноо</th></tr>
+      ${tasks.map(t => {
+        const s = subs.find(x => x.taskId === t.id && x.student === who);
+        return `<tr><td>${esc(t.title)}</td>
+          <td>${s ? (s.score != null ? 'Дүгнэгдсэн' : 'Илгээсэн') : 'Илгээгээгүй'}</td>
+          <td>${s && s.score != null ? s.score : '-'}</td></tr>`;
+      }).join('')}
+      <tr><th colspan="2">Дундаж оноо</th><th>${avgOf(who)}</th></tr>
+    </table>`;
+}
+
+/* ============ Профайл, нууц үг солих ============ */
+function renderProfile() {
+  $('#pfName').textContent = user.name;
+  $('#pfUser').textContent = user.u;
+  $('#pfRole').textContent = ROLE_MN[user.role];
+}
+
+$('#changePw').addEventListener('click', () => {
+  const old = $('#po').value, np = $('#pn').value;
+  if (old !== user.p) { alert('Одоогийн нууц үг буруу байна.'); return; }
+  if (np.length < 4) { alert('Шинэ нууц үг дор хаяж 4 тэмдэгттэй байна.'); return; }
+  const rec = USERS.find(x => x.u === user.u);
+  if (rec) rec.p = np;
+  user.p = np;
+  save('users', USERS); save('session', user);
+  $('#po').value = $('#pn').value = '';
+  alert('Нууц үг солигдлоо.');
+});
+
+$('#lq').addEventListener('input', () => renderLessons());
+
+function renderHome() {
+  const teacher = user.role === 'teacher';
+  const mine = subs.filter(s => s.student === (user.role === 'parent' ? user.child : user.u));
+  $('#homeCards').innerHTML = teacher
+    ? `<div class="card"><h3>${lessons.length} хичээл</h3><p class="meta">Нийтэлсэн хичээл</p></div>
+       <div class="card"><h3>${tasks.length} даалгавар</h3><p class="meta">Өгсөн даалгавар</p></div>
+       <div class="card"><h3>${subs.length} ажил</h3><p class="meta">Сурагчдаас ирсэн, ${subs.filter(s => s.score == null).length} нь дүгнэгдээгүй</p></div>`
+    : `<div class="card"><h3>${lessons.length} хичээл</h3><p class="meta">Үзэх боломжтой хичээл</p></div>
+       <div class="card"><h3>${mine.length} / ${tasks.length}</h3><p class="meta">Илгээсэн даалгавар</p></div>
+       <div class="card"><h3>${mine.filter(s => s.score != null).length} дүн</h3><p class="meta">Багш дүгнэсэн</p></div>`;
+}
+
+/* ============ Хичээл ============ */
+let curCh = -1;   // сонгосон бүлэг (-1 = бүгд)
+function renderLessons() {
+  const teacher = user.role === 'teacher';
+  const q = $('#lq').value.trim().toLowerCase();
+  $('#chips').innerHTML = [{ n:'Бүгд', e:'', c:'#262626' }, ...CHAPS].map((c, i) =>
+    `<button class="chip ${curCh === i - 1 ? 'on' : ''}" data-ch="${i - 1}" style="--c:${c.c}">${c.e} ${c.n}</button>`).join('');
+  const html = CHAPS.map((c, i) => {
+    if (curCh !== -1 && curCh !== i) return '';
+    const list = lessons.filter(l => l.ch === i && (l.title + ' ' + l.desc).toLowerCase().includes(q));
+    if (!list.length) return '';
+    return `<h3 class="chap" style="--c:${c.c}">${c.e} ${i + 1}-р бүлэг. ${c.n}</h3>
+      <div class="grid">${list.map(l => `
+        <article class="card" style="--c:${c.c}">
+          <h3>${esc(l.title)}</h3>
+          <p>${esc(l.desc)}</p>
+          ${l.link ? `<p><a href="${esc(l.link)}" target="_blank" rel="noopener">Холбоос нээх</a></p>` : ''}
+          ${teacher ? `<button class="btn alt" data-del-lesson="${l.id}">Устгах</button>` : ''}
+        </article>`).join('')}</div>`;
+  }).join('');
+  $('#lessonList').innerHTML = html || '<p class="meta">Хичээл олдсонгүй.</p>';
+}
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  curCh = +b.dataset.ch; renderLessons();
+});
+$('#lc').innerHTML = CHAPS.map((c, i) => `<option value="${i}">${c.n}</option>`).join('');
+$('#stories').innerHTML = CHAPS.map((c, i) => `<button class="story" data-ch="${i}" style="--c:${c.c}"><i><b>${c.e}</b></i>${c.n}</button>`).join('');
+
+$('#addLesson').addEventListener('click', () => {
+  const title = $('#lt').value.trim();
+  if (!title) { alert('Гарчиг оруулна уу.'); return; }
+  lessons.push({ id: Date.now(), ch: +$('#lc').value, title, desc: $('#ld').value.trim(), link: $('#ll').value.trim() });
+  save('lessons3', lessons);
+  $('#lt').value = $('#ld').value = $('#ll').value = '';
+  render();
+});
+
+$('#lessonList').addEventListener('click', e => {
+  const id = e.target.dataset.delLesson; if (!id) return;
+  if (!confirm('Энэ хичээлийг устгах уу?')) return;
+  lessons = lessons.filter(l => l.id != id); save('lessons3', lessons); render();
+});
+
+/* ============ Даалгавар, үнэлгээ ============ */
+function renderTasks() {
+  const teacher = user.role === 'teacher';
+  $('#taskList').innerHTML = tasks.map(t => {
+    const head = `<h3>${esc(t.title)}</h3>
+      <p>${esc(t.desc)}</p>
+      <p class="meta">${t.due ? 'Хугацаа: ' + esc(t.due) : 'Хугацаа тогтоогоогүй'}</p>`;
+
+    if (teacher) {
+      const list = subs.filter(s => s.taskId === t.id);
+      return `<article class="card">${head}
+        <div class="sub"><b>Ирсэн ажил: ${list.length}</b>
+        ${list.map(s => `
+          <div class="sub">
+            <div class="meta">${esc(nameOf(s.student))}</div>
+            <p>${esc(s.text)}</p>
+            <div class="row">
+              <input type="number" min="0" max="100" placeholder="Оноо" value="${s.score ?? ''}" id="sc-${t.id}-${esc(s.student)}">
+              <button class="btn" data-grade="${t.id}|${esc(s.student)}">Дүгнэх</button>
+            </div>
+          </div>`).join('')}
+        </div>
+        <div class="sub"><button class="btn alt" data-del-task="${t.id}">Даалгавар устгах</button></div>
+      </article>`;
+    }
+
+    const parent = user.role === 'parent';
+    const mine = subs.find(s => s.taskId === t.id && s.student === (parent ? user.child : user.u));
+    if (parent) return `<article class="card">${head}<div class="sub"><span class="badge ${mine && mine.score != null ? 'ok' : ''}">${mine ? (mine.score != null ? 'Оноо: ' + mine.score : 'Илгээсэн, дүгнэгдээгүй') : 'Илгээгээгүй'}</span></div></article>`;
+    return `<article class="card">${head}
+      <div class="sub">
+        ${mine && mine.score != null ? `<span class="badge ok">Оноо: ${mine.score}</span>` : mine ? `<span class="badge">Илгээсэн, дүгнэгдээгүй</span>` : ''}
+        <label for="ans-${t.id}">Миний хариулт</label>
+        <textarea id="ans-${t.id}" rows="4">${esc(mine ? mine.text : '')}</textarea>
+        <button class="btn" data-submit="${t.id}">${mine ? 'Хариулт шинэчлэх' : 'Даалгавар илгээх'}</button>
+      </div>
+    </article>`;
+  }).join('') || '<p class="meta">Одоогоор даалгавар алга.</p>';
+}
+
+$('#addTask').addEventListener('click', () => {
+  const title = $('#tt').value.trim();
+  if (!title) { alert('Гарчиг оруулна уу.'); return; }
+  tasks.push({ id: Date.now(), title, desc: $('#td').value.trim(), due: $('#tdue').value });
+  save('tasks2', tasks);
+  $('#tt').value = $('#td').value = $('#tdue').value = '';
+  render();
+});
+
+$('#taskList').addEventListener('click', e => {
+  const d = e.target.dataset;
+
+  if (d.submit) {                                  // сурагч даалгавар илгээх
+    const text = $('#ans-' + d.submit).value.trim();
+    if (!text) { alert('Хариултаа бичнэ үү.'); return; }
+    const i = subs.findIndex(s => s.taskId == d.submit && s.student === user.u);
+    if (i >= 0) subs[i].text = text;
+    else subs.push({ taskId: +d.submit, student: user.u, text, score: null });
+    save('subs', subs); render();
+  }
+
+  if (d.grade) {                                   // багш дүн тавих
+    const [tid, stu] = d.grade.split('|');
+    const val = $(`[id="sc-${tid}-${stu}"]`).value;
+    const s = subs.find(x => x.taskId == tid && x.student === stu);
+    if (s) { s.score = val === '' ? null : Math.min(100, Math.max(0, +val)); save('subs', subs); render(); }
+  }
+
+  if (d.delTask) {                                 // багш даалгавар устгах
+    if (!confirm('Даалгавар болон ирсэн ажлуудыг устгах уу?')) return;
+    tasks = tasks.filter(t => t.id != d.delTask);
+    subs = subs.filter(s => s.taskId != d.delTask);
+    save('tasks2', tasks); save('subs', subs); render();
+  }
+});
+
+/* ============ Хуваарь ============ */
+let sched = load('sched2', [
+  { id:1, day:'Даваа', time:'08:30', text:'8а анги: Иргэний боловсрол' },
+  { id:2, day:'Даваа', time:'09:20', text:'9а анги: Эрх зүйн үндэс' },
+  { id:3, day:'Мягмар', time:'10:10', text:'8б анги: Соёл' },
+  { id:4, day:'Мягмар', time:'11:00', text:'10а анги: Улс төр' },
+  { id:5, day:'Лхагва', time:'08:30', text:'9б анги: Эдийн засгийн суурь' },
+  { id:6, day:'Лхагва', time:'10:10', text:'8а анги: Нийгмийн харилцаа' },
+  { id:7, day:'Пүрэв', time:'09:20', text:'10а анги: Олон улсын харилцаа' },
+  { id:8, day:'Баасан', time:'08:30', text:'9а анги: Эрх зүй' }
+]);
+function renderSched() {
+  const t = user.role === 'teacher';
+  $('#schedList').innerHTML = '<table class="tbl"><tr><th>Өдөр</th><th>Цаг</th><th>Хичээл</th>' + (t ? '<th></th>' : '') + '</tr>' +
+    sched.map(r => `<tr><td>${esc(r.day)}</td><td>${esc(r.time)}</td><td>${esc(r.text)}</td>${t ? `<td><button class="btn alt" data-del-sched="${r.id}">Устгах</button></td>` : ''}</tr>`).join('') + '</table>';
+}
+$('#addSched').addEventListener('click', () => {
+  const text = $('#sx').value.trim();
+  if (!text) { alert('Хичээлийн сэдвээ бичнэ үү.'); return; }
+  sched.push({ id: Date.now(), day: $('#sd').value, time: $('#st').value || '--:--', text });
+  save('sched2', sched); $('#sx').value = ''; render();
+});
+$('#schedList').addEventListener('click', e => {
+  const id = e.target.dataset.delSched; if (!id) return;
+  sched = sched.filter(r => r.id != id); save('sched2', sched); render();
+});
+
+/* ============ Санал хүсэлт ============ */
+let fbs = load('fbs', []);
+function renderFb() {
+  $('#fbList').innerHTML = user.role !== 'teacher' ? '' : '<h3>Ирсэн санал хүсэлт</h3>' +
+    (fbs.slice().reverse().map(f => `<div class="card" style="margin-bottom:.8rem"><p style="margin:0">${esc(f.text)}</p>
+      <p class="meta" style="margin:.3rem 0 0">${esc(f.from)}, ${esc(f.date)} <button class="btn alt" style="padding:.1em .6em" data-del-fb="${f.id}">Устгах</button></p></div>`).join('') || '<p class="meta">Одоогоор алга.</p>');
+}
+$('#sendFb').addEventListener('click', () => {
+  const text = $('#fx').value.trim();
+  if (!text) { alert('Зурвасаа бичнэ үү.'); return; }
+  fbs.push({ id: Date.now(), text, from: user.name + ' (' + ROLE_MN[user.role] + ')', date: new Date().toISOString().slice(0, 10) });
+  save('fbs', fbs); $('#fx').value = ''; render(); alert('Илгээгдлээ. Баярлалаа!');
+});
+$('#fbList').addEventListener('click', e => {
+  const id = e.target.dataset.delFb; if (!id) return;
+  fbs = fbs.filter(f => f.id != id); save('fbs', fbs); render();
+});
+
+/* ============ Нүүр хуудасны сэдвийн дугуй ============ */
+$('#stories').addEventListener('click', e => {
+  const b = e.target.closest('.story'); if (!b) return;
+  $('#lq').value = ''; curCh = +b.dataset.ch; renderLessons(); go('lessons');
+});
+$('#lq').addEventListener('input', () => {});
+
+/* ============ Анги, сурагч, ирц, шалгалт (жишиг өгөгдөл, багш засна) ============ */
+const CLASSES = ['8а', '8б', '9а', '9б', '10а'];
+const INIT = ['Б', 'Г', 'Д', 'Э', 'М', 'С', 'Н', 'П', 'Ц', 'Ч'];
+const NAMES = ['Тэмүүлэн','Номин','Билгүүн','Золбоо','Анужин','Тэнүүн','Гэрэлт','Саруул','Уянга','Мөнхзул','Эрдэнэ','Хулан','Ариунаа','Сүхбат','Алтан','Батаа','Дөлгөөн','Энхжин','Цэлмэг','Оюун','Тунгалаг','Болормаа','Лхагва','Мишээл','Наран','Төгөлдөр','Хангай','Янжин','Дарханбаяр','Ундрах','Отгон','Нандин','Сарнай','Элбэг','Чойжил','Жавхлан','Түвшин','Бямба','Амар','Содном'];
+const DAYS = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'];
+const MOODS = [['😄', 'Сайхан'], ['🙂', 'Хэвийн'], ['🤔', 'Бодолтой'], ['😴', 'Ядарсан'], ['💪', 'Урам зоригтой']];
+const todayISO = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+let students = load('students', CLASSES.flatMap((c, ci) => Array.from({ length: 30 }, (_, i) => ({
+  id: c + '-' + (i + 1), cls: c, name: INIT[(i + ci * 3) % 10] + '.' + NAMES[(i * 7 + ci * 11) % NAMES.length], score: 60 + (i * 17 + ci * 13) % 40 }))));
+let att = load('att', {});          // {өдөр: {сурагчийн id: 'absent' | 'sick'}}, бусад нь ирсэн
+let exams = load('exams', [
+  { id:1, cls:'Бүх анги', type:'Явцын шалгалт', date:'2026-12-09', topic:'Эрх зүй, эдийн засаг' },
+  { id:2, cls:'Бүх анги', type:'Улирлын шалгалт', date:'2026-12-23', topic:'Улирлын нэгдсэн шалгалт' }
+]);
+let mood = load('mood', null);      // {date, e, note}
+let semStart = load('semStart', '2026-09-01');
+let curCls = CLASSES[0], pendMood = null;
+
+const weekNo = () => Math.max(1, Math.floor((new Date(todayISO()) - new Date(semStart)) / 6048e5) + 1);
+const clsStats = c => {
+  const L = students.filter(s => s.cls === c), a = att[todayISO()] || {}, off = L.filter(s => a[s.id]).length;
+  return { n: L.length, avg: L.length ? (L.reduce((x, s) => x + (+s.score || 0), 0) / L.length).toFixed(1) : '-',
+           pct: L.length ? Math.round(100 * (L.length - off) / L.length) : 0 };
+};
+
+/* Нүүр хуудасны "өнөөдөр" хэсэг */
+function renderToday() {
+  const teacher = user.role === 'teacher', t = todayISO(), dn = DAYS[new Date().getDay()];
+  $('#welcome').textContent = (teacher ? 'Сайн байна уу, ' + user.name + ' багш аа! ' : user.name + ', Д.Мөнх-Оргил багшийн сайтад тавтай морил. ')
+    + 'Өнөөдөр ' + dn + ' гараг, хичээлийн ' + weekNo() + '-р долоо хоног.';
+  const today = sched.filter(r => r.day === dn).sort((a, b) => a.time.localeCompare(b.time));
+  const up = exams.filter(x => x.date >= t).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+  const m = mood && mood.date === t ? mood : null;
+  const editor = teacher ? `<div class="row" id="moodPick" style="margin:.6rem 0">${MOODS.map((x, i) =>
+    `<button class="chip ${m && m.e === i ? 'on' : ''}" style="--c:#6a3de8" data-mood="${i}" title="${x[1]}">${x[0]}</button>`).join('')}</div>
+    <input id="moodNote" placeholder="Өнөөдрийн бодол, сэтгэгдэл" value="${esc(m ? m.note : '')}"><button class="btn" id="saveMood">Хадгалах</button>` : '';
+  $('#todayBox').innerHTML = `
+    <div class="card"><h3>🗓️ Өнөөдрийн хичээл</h3>${today.map(r => `<p style="margin:.2rem 0"><b>${esc(r.time)}</b> ${esc(r.text)}</p>`).join('') || '<p class="meta">Өнөөдөр хичээл алга.</p>'}</div>
+    <div class="card"><h3>📝 Удахгүй болох шалгалт</h3>${up.map(x => `<p style="margin:.2rem 0"><b>${esc(x.date)}</b> ${esc(x.cls)}: ${esc(x.type)}</p>`).join('') || '<p class="meta">Товлосон шалгалт алга.</p>'}</div>
+    <div class="card"><h3>Багшийн сэтгэл санаа</h3>${m ? `<span style="font-size:2rem">${MOODS[m.e][0]}</span> <b>${MOODS[m.e][1]}</b><p>${esc(m.note)}</p>` : '<p class="meta">Багш өнөөдрийн сэтгэл санаагаа хараахан хуваалцаагүй байна.</p>'}${editor}</div>`;
+  if (teacher) $('#homeCards').insertAdjacentHTML('beforeend', CLASSES.map(c => {
+    const st = clsStats(c);
+    return `<div class="card"><h3>${c} анги</h3><p class="meta">${st.n} сурагч, дундаж оноо ${st.avg}, өнөөдрийн ирц ${st.pct}%</p></div>`;
+  }).join(''));
+}
+$('#todayBox').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.mood !== undefined) { pendMood = +b.dataset.mood; $$('#moodPick .chip').forEach(x => x.classList.toggle('on', x === b)); }
+  if (b.id === 'saveMood') {
+    const cur = mood && mood.date === todayISO() ? mood.e : 1;
+    mood = { date: todayISO(), e: pendMood ?? cur, note: $('#moodNote').value.trim() };
+    save('mood', mood); pendMood = null; renderToday();
+  }
+});
+
+/* Анги, ирц, оноо (багш) */
+function clsInfoUpdate() {
+  const st = clsStats(curCls);
+  $('#clsInfo').textContent = `${curCls} анги: ${st.n} сурагч, дундаж оноо ${st.avg}, өнөөдрийн ирц ${st.pct}% (${todayISO()})`;
+}
+function renderClasses() {
+  if (user.role !== 'teacher') return;
+  $('#clsTabs').innerHTML = CLASSES.map(c => `<button class="chip ${c === curCls ? 'on' : ''}" style="--c:#6a3de8" data-cls="${c}">${c} анги</button>`).join('');
+  clsInfoUpdate();
+  const a = att[todayISO()] || {};
+  $('#roster').innerHTML = '<table class="tbl"><tr><th>№</th><th>Овог нэр</th><th>Өнөөдрийн ирц</th><th>Явцын оноо</th></tr>' +
+    students.filter(s => s.cls === curCls).map((s, i) => `<tr><td>${i + 1}</td>
+      <td><input data-nm="${s.id}" value="${esc(s.name)}" aria-label="Овог нэр"></td>
+      <td><select data-at="${s.id}" aria-label="Ирц"><option value="">Ирсэн</option><option value="absent" ${a[s.id] === 'absent' ? 'selected' : ''}>Тасалсан</option><option value="sick" ${a[s.id] === 'sick' ? 'selected' : ''}>Өвчтэй</option></select></td>
+      <td><input type="number" min="0" max="100" data-sc="${s.id}" value="${s.score ?? ''}" aria-label="Оноо"></td></tr>`).join('') + '</table>';
+}
+$('#clsTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-cls]'); if (!b) return;
+  curCls = b.dataset.cls; renderClasses();
+});
+$('#roster').addEventListener('change', e => {
+  const d = e.target.dataset, s = students.find(x => x.id === (d.nm || d.at || d.sc)); if (!s) return;
+  if (d.nm !== undefined) s.name = e.target.value.trim() || s.name;
+  if (d.sc !== undefined) s.score = e.target.value === '' ? null : Math.min(100, Math.max(0, +e.target.value));
+  if (d.at !== undefined) {
+    const day = todayISO(); att[day] = att[day] || {};
+    if (e.target.value) att[day][s.id] = e.target.value; else delete att[day][s.id];
+    save('att', att);
+  }
+  save('students', students); clsInfoUpdate();
+});
+
+/* Шалгалтын хуваарь, улирлын эхлэл */
+function renderExams() {
+  const t = user.role === 'teacher';
+  $('#ec').innerHTML = ['Бүх анги', ...CLASSES].map(c => `<option>${c}</option>`).join('');
+  $('#ss').value = semStart;
+  $('#examList').innerHTML = '<table class="tbl"><tr><th>Огноо</th><th>Анги</th><th>Төрөл</th><th>Сэдэв</th>' + (t ? '<th></th>' : '') + '</tr>' +
+    exams.slice().sort((a, b) => a.date.localeCompare(b.date)).map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.cls)}</td><td>${esc(x.type)}</td><td>${esc(x.topic)}</td>
+      ${t ? `<td><button class="btn alt" data-del-exam="${x.id}">Устгах</button></td>` : ''}</tr>`).join('') + '</table>';
+}
+$('#addExam').addEventListener('click', () => {
+  const date = $('#ed').value;
+  if (!date) { alert('Шалгалтын огноог сонгоно уу.'); return; }
+  exams.push({ id: Date.now(), cls: $('#ec').value, type: $('#et').value, date, topic: $('#ex').value.trim() });
+  save('exams', exams); $('#ex').value = ''; $('#ed').value = ''; render();
+});
+$('#examList').addEventListener('click', e => {
+  const id = e.target.dataset.delExam; if (!id) return;
+  exams = exams.filter(x => x.id != id); save('exams', exams); render();
+});
+$('#ss').addEventListener('change', e => { if (e.target.value) { semStart = e.target.value; save('semStart', semStart); render(); } });
+
+/* ============ Хуудас нээгдэхэд ============ */
+if (user) start();
+</script>
+</body>
+</html>
